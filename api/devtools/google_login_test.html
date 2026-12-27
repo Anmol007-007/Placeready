@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>PlaceReady Google sign-in test</title>
+    <!-- Loads Google's sign-in library. -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+
+<body>
+    <h1>Google sign-in test</h1>
+
+    <!-- Our Client ID, and the name of the function Google calls after sign-in. -->
+    <div id="g_id_onload" data-client_id="425276145230-690eekshqii00e3lv8dqu3u7rfnqq3om.apps.googleusercontent.com"
+        data-callback="handleCredential" data-auto_prompt="false"></div>
+
+    <!-- The "Sign in with Google" button. -->
+    <div class="g_id_signin" data-type="standard"></div>
+
+    <p>After you sign in, the token appears below. Do not share it with anyone.</p>
+    <textarea id="token" rows="8" cols="100" readonly></textarea>
+
+    <script>
+        // Google calls this function with a response that contains the ID token.
+        function handleCredential(response) {
+            document.getElementById("token").value = response.credential;
+        }
+    </script>
+</body>
+
+</html>

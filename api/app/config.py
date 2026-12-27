@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     postgres_user: str
     postgres_password: str
     postgres_db: str
+    google_client_id: str
 
     @property
     def database_url(self) -> str:
