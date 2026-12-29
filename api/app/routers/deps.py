@@ -27,3 +27,15 @@ def get_current_user(
     if user is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired session")
     return user
+def require_roles(*allowed_roles: str):
+    # A factory: it takes the allowed roles and returns a dependency that checks them.
+    # Usage in a route: user: User = Depends(require_roles("trainer", "admin"))
+    def check_role(user: User = Depends(get_current_user)) -> User:
+        if user.role not in allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission for this action",
+            )
+        return user
+
+    return check_role
