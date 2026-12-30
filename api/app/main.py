@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-
+from app.routers import auth, me, questions, tests
 from app.routers import auth, me, questions
 
 # Creates the web application. We call it "app".
@@ -16,3 +16,4 @@ def healthz():
 app.include_router(auth.router)
 app.include_router(me.router)
 app.include_router(questions.router)
+app.include_router(tests.router)
