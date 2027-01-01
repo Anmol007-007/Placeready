@@ -13,7 +13,7 @@ jobs:
         image: postgres:16
         env:
           POSTGRES_USER: placeready
-          POSTGRES_PASSWORD: ci-password
+          POSTGRES_PASSWORD: Anmol1718
           POSTGRES_DB: placeready
         ports: ["5432:5432"]
         options: >-
@@ -23,7 +23,7 @@ jobs:
           --health-retries 10
     env:
       POSTGRES_USER: placeready
-      POSTGRES_PASSWORD: ci-password
+      POSTGRES_PASSWORD: Anmol1718
       POSTGRES_DB: placeready
       GOOGLE_CLIENT_ID: ci-test.apps.googleusercontent.com
       SESSION_SECRET: ci-only-secret-value-that-is-long-enough-1234

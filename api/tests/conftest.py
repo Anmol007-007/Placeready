@@ -27,7 +27,6 @@ class World:
 
 @pytest.fixture(scope="session")
 def engine():
-    # Create the test database if it doesn't exist yet. CREATE DATABASE can't run inside a transaction.
     admin = create_engine(ADMIN_URL, isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
         exists = conn.execute(text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": TEST_DB}).scalar()
@@ -35,7 +34,9 @@ def engine():
             conn.execute(text(f'CREATE DATABASE "{TEST_DB}"'))
     admin.dispose()
 
-    eng = create_engine(TEST_URL)
+    # lock_timeout: if a test waits on a lock for more than 5 seconds, it fails with a message
+    # naming the lock, instead of running for minutes.
+    eng = create_engine(TEST_URL, pool_pre_ping=True, connect_args={"options": "-c lock_timeout=5000"})
     Base.metadata.drop_all(eng)
     Base.metadata.create_all(eng)
     yield eng
@@ -45,10 +46,9 @@ def engine():
 
 @pytest.fixture
 def db(engine):
-    # Empty every table before each test, so tests can't affect each other.
+    session = sessionmaker(bind=engine)()
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
-    session = sessionmaker(bind=engine)()
     yield session
     session.close()
 

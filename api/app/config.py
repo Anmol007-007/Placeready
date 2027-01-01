@@ -27,7 +27,7 @@ class Settings(BaseSettings):
         # The address of the database: driver, user, password, host, port, database name.
         return (
             f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}"
-            f"@localhost:5432/{self.postgres_db}"
+            f"@127.0.0.1:5432/{self.postgres_db}"
         )
 
 
