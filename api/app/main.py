@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from app.routers import auth, me, questions, tests
-from app.routers import auth, me, questions
+from app.routers import auth, me, questions, tests,attempts
+
 
 # Creates the web application. We call it "app".
 app = FastAPI(title="PlaceReady API")
@@ -17,3 +17,4 @@ app.include_router(auth.router)
 app.include_router(me.router)
 app.include_router(questions.router)
 app.include_router(tests.router)
+app.include_router(attempts.router)
