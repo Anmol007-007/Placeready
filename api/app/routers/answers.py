@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Attempt, AttemptAnswer, MockTestQuestion, Question, User
 from app.db.session import get_db
 from app.routers.deps import require_roles
+from app.services.scoring import finalize_if_expired
 from app.services.shuffle import option_order
 
 router = APIRouter(prefix="/attempts", tags=["answers"])
@@ -45,8 +46,11 @@ class SavedAnswersOut(BaseModel):
     answers: list[SavedAnswerOut]
 
 
-def get_own_attempt(db: Session, attempt_id: int, user: User) -> Attempt:
-    attempt = db.get(Attempt, attempt_id)
+def get_own_attempt(db: Session, attempt_id: int, user: User, lock: bool = False) -> Attempt:
+    query = select(Attempt).where(Attempt.id == attempt_id)
+    if lock:
+        query = query.with_for_update()  # other requests for this attempt wait until we finish
+    attempt = db.scalar(query)
     # Same answer for "not yours" and "does not exist", so attempt ids reveal nothing.
     if attempt is None or attempt.user_id != user.id:
         raise HTTPException(status_code=404, detail="Attempt not found")
@@ -69,11 +73,12 @@ def save_answers(
     db: Session = Depends(get_db),
     user: User = Depends(require_roles("student")),
 ) -> dict:
-    attempt = get_own_attempt(db, attempt_id, user)
+    attempt = get_own_attempt(db, attempt_id, user, lock=True)
     now = datetime.now(timezone.utc)
     if attempt.status == "submitted":
         raise HTTPException(status_code=409, detail="You have already submitted this test")
     if now >= attempt.deadline_at:
+        finalize_if_expired(db, attempt, now)  # records the score from saved answers
         raise HTTPException(status_code=409, detail="Your time for this test is over")
 
     questions = questions_in_test(db, attempt.test_id)

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.db.models import Attempt, Event, MockTest, MockTestQuestion, Question, User
 from app.db.session import get_db
 from app.routers.deps import require_roles
+from app.services.scoring import finalize_if_expired
 from app.services.shuffle import option_order, question_order
 
 router = APIRouter(tags=["attempts"])
@@ -108,6 +109,7 @@ def start_test(
     if attempt.status == "submitted":
         raise HTTPException(status_code=409, detail="You have already submitted this test")
     if now >= attempt.deadline_at:
+        finalize_if_expired(db, attempt, now)  # record the score from saved answers
         raise HTTPException(status_code=409, detail="Your time for this test is over")
 
     return StartOut(
